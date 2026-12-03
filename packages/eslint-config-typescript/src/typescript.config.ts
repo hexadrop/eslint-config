@@ -20,11 +20,21 @@ import {
 	TYPESCRIPT_GLOBS,
 } from '@hexadrop/eslint-config-shared';
 import type { ParserOptions } from '@typescript-eslint/parser';
+import type { Linter } from 'eslint';
 
+import NO_STANDALONE_FUNCTIONS from './no-standalone-functions';
 import typescriptParser, { isTypeAware } from './typescript.parser';
 import type { TypedFlatConfigItem } from './typescript.typed-config';
 
 export interface TypescriptFactoryOptions {
+	/**
+	 * If true, flags top-level function declarations and module-level function
+	 * bindings with `no-restricted-syntax`. Class methods pass. Opt-in: add
+	 * overrides for React components/hooks, scripts, tests and framework handlers.
+	 *
+	 * @default false
+	 */
+	noStandaloneFunctions?: boolean;
 	/**
 	 * Extra parser options merged into the TypeScript parser config, after the
 	 * internal `project`/`tsconfigRootDir`. Use `projectService` to let
@@ -46,7 +56,7 @@ export interface TypescriptFactoryOptions {
 }
 
 export default async function typescriptConfig(options: TypescriptFactoryOptions = {}): Promise<TypedFlatConfigItem[]> {
-	const { parserOptions, project, tsconfigRootDir } = options;
+	const { noStandaloneFunctions, parserOptions, project, tsconfigRootDir } = options;
 	const hasProjectService = Boolean(parserOptions?.projectService);
 	if (project === false || (!project && !hasProjectService)) {
 		return [];
@@ -65,6 +75,9 @@ export default async function typescriptConfig(options: TypescriptFactoryOptions
 			? expandTsconfigProjects(toArray(project), tsconfigRootDir ?? cwd())
 			: undefined;
 	const isTypeAwareLinting = isTypeAware(tsconfigPath, parserOptions);
+	const codeShapeRules: Record<string, Linter.RuleEntry> = noStandaloneFunctions
+		? { 'no-restricted-syntax': ['error', ...NO_STANDALONE_FUNCTIONS] }
+		: {};
 
 	config.push({
 		name: TYPESCRIPT_CONFIG_NAME_SETUP,
@@ -106,6 +119,7 @@ export default async function typescriptConfig(options: TypescriptFactoryOptions
 			rules: {
 				...pluginConfigOverrideRules(plugin, 'eslint-recommended', PLUGIN_RENAME_TYPESCRIPT),
 				...pluginConfigRules(plugin, 'strict', PLUGIN_RENAME_TYPESCRIPT),
+				...codeShapeRules,
 				[`${typescriptPluginRename}/explicit-module-boundary-types`]: ['error'],
 				[`${typescriptPluginRename}/no-extraneous-class`]: 'off',
 				[`${typescriptPluginRename}/no-unused-vars`]: 'off',

@@ -5,6 +5,7 @@ TypeScript config slice: typescript-eslint plugin, parser, type-aware linting an
 ## Implementation
 
 - `src/typescript.config.ts` — async config function (plugin + parser + rules). Accepts `TypescriptFactoryOptions`.
+- `src/no-standalone-functions.ts` — `no-restricted-syntax` selectors for the opt-in `noStandaloneFunctions` option.
 - `src/typescript.parser.ts` — parser config helper (languageOptions with parser + projectService/tsconfig wiring).
 - `src/typescript.factory.ts` — `FlatConfigComposer` wrapper exported as default.
 - `src/typescript.typed-config.ts` — local `TypedFlatConfigItem` alias.

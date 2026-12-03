@@ -193,6 +193,8 @@ export default hexadrop({
 
 The configured projects are forwarded to `eslint-import-resolver-typescript`, so `import/no-unresolved` understands tsconfig `paths` aliases without a consumer override. Solution-style tsconfigs (`files: []` plus `references`) are expanded into their concrete projects automatically.
 
+The opt-in `noStandaloneFunctions` flags top-level function declarations and module-level function/arrow bindings; class methods pass. The TypeScript package README documents the exceptions and overrides.
+
 ### Monorepos and workspaces
 
 When React or TypeScript live in a workspace package instead of the repository root, they are still auto-detected:

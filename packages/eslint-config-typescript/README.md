@@ -34,10 +34,40 @@ The meta-package enables this slice automatically when `typescript` is installed
 | Option | Default | Description |
 |---|---|---|
 | `project` | `undefined` | `true` enables TS without type-aware linting; a path or list of paths enables type-aware linting; `false`/omitted returns an empty config. |
+| `noStandaloneFunctions` | `false` | Opt-in: flags top-level function declarations and module-level function/arrow bindings with `no-restricted-syntax`. Class methods pass. Add overrides for React components/hooks, scripts, tests and framework handlers. |
 | `tsconfigRootDir` | `process.cwd()` | Root directory used to resolve the tsconfig paths. |
 | `parserOptions` | `undefined` | Extra typescript-eslint parser options merged after `project`/`tsconfigRootDir`. Use `{ projectService: true }` when typescript-eslint should resolve the project per file (workspaces); `project` is then optional and omitted from the parser options. |
 
 `tsconfigRootDir` is forwarded in both modes, so a workspace can root project resolution without replacing the whole config item. When using the meta-package, `parserOptions` is forwarded unchanged from `typescript.parserOptions`.
+
+### Standalone functions
+
+`noStandaloneFunctions` is opt-in and off by default. When true, it adds `no-restricted-syntax` selectors for top-level function declarations and module-level function or arrow bindings:
+
+```js
+export default typescript({
+  noStandaloneFunctions: true,
+  project: 'tsconfig.json',
+});
+```
+
+```ts
+// Flagged
+function isRecord(value: unknown): value is Record<string, unknown> {
+  // ...
+}
+```
+
+```ts
+// Allowed
+export default class RecordGuard {
+  static isRecord(value: unknown): value is Record<string, unknown> {
+    // ...
+  }
+}
+```
+
+Class methods pass, and inline callbacks (`.map((item) => ...)`) are not module-level API. React components and hooks, scripts, tests and framework handlers are top-level functions too; add overrides for those files or leave the option off. The meta-package forwards the field through its `typescript` object.
 
 ### Solution-style tsconfigs
 
