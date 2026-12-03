@@ -168,6 +168,13 @@ type ResolvedHexadropEslintOptions = Omit<HexadropEslintOptions, 'typescript'> &
 
 interface TypescriptOptions extends CoreTypescriptOptions {
 	/**
+	 * If true, forwards `noStandaloneFunctions` to the TypeScript slice.
+	 *
+	 * @default false
+	 */
+	noStandaloneFunctions?: boolean;
+
+	/**
 	 * Extra parser options merged into the TypeScript parser config after the
 	 * internal `project`/`tsconfigRootDir`.
 	 *

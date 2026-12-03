@@ -3,8 +3,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { describe, expect, test } from 'bun:test';
+import { Linter } from 'eslint';
 
 import typescriptFactory from '../src';
+import NO_STANDALONE_FUNCTIONS from '../src/no-standalone-functions';
 
 const SETUP = 'hexadrop/typescript/setup';
 const SETUP_PARSER = 'hexadrop/typescript/setup/parser';
@@ -188,6 +190,36 @@ describe('typescript config', () => {
 		const testing = configs.find(config => config.name === RULES_TEST);
 
 		expect(testing?.rules?.['typescript/no-confusing-void-expression']).toBe('off');
+	});
+
+	test('does not add no-restricted-syntax by default', async () => {
+		const configs = await typescriptFactory({ project: true });
+		const rules = configs.find(config => config.name === RULES);
+
+		expect(rules?.rules?.['no-restricted-syntax']).toBeUndefined();
+	});
+
+	test('adds no-restricted-syntax when noStandaloneFunctions is true', async () => {
+		const configs = await typescriptFactory({ noStandaloneFunctions: true, project: true });
+		const rules = configs.find(config => config.name === RULES);
+		const restricted = rules?.rules?.['no-restricted-syntax'] as unknown;
+
+		expect(Array.isArray(restricted)).toBe(true);
+		expect((restricted as unknown[])[0]).toBe('error');
+		expect(restricted).toContainEqual(expect.objectContaining({ selector: 'Program > FunctionDeclaration' }));
+	});
+
+	test('flags standalone functions and allows class static methods', () => {
+		const linter = new Linter();
+		const config = {
+			languageOptions: { ecmaVersion: 'latest' as const, sourceType: 'module' as const },
+			rules: { 'no-restricted-syntax': ['error', ...NO_STANDALONE_FUNCTIONS] },
+		} as Linter.Config;
+
+		expect(linter.verify('function foo() {}', config)).toHaveLength(1);
+		expect(linter.verify('export function foo() {}', config)).toHaveLength(1);
+		expect(linter.verify('export const foo = () => {}', config)).toHaveLength(1);
+		expect(linter.verify('export class Foo { static bar() {} }', config)).toHaveLength(0);
 	});
 
 	test('snapshot: full config structure (non-type-aware)', async () => {

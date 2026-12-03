@@ -67,6 +67,14 @@ describe('typescript option resolution', () => {
 		expect(options.typescript).toEqual({ project: './tsconfig.json', tsconfigRootDir: '/repository' });
 	});
 
+	test('forwards noStandaloneFunctions from the object form', () => {
+		const options = defaultOptions({
+			typescript: { noStandaloneFunctions: true, project: './tsconfig.json' },
+		});
+
+		expect(options.typescript).toEqual({ noStandaloneFunctions: true, project: './tsconfig.json' });
+	});
+
 	test('forwards parserOptions and resolver from the object form', () => {
 		const options = defaultOptions({
 			typescript: {
